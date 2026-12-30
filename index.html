@@ -1,0 +1,1037 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>玩具房大冒險 — 冰雪與太空升級版</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap">
+<style>
+  :root {
+    --ink: #24304c;
+    --paper: rgba(255, 255, 255, 0.92);
+    --accent: #38bdf8;
+    --accent-dark: #0284c7;
+    --sun: #ffc53d;
+    --red: #e4483b;
+    --green: #22c55e;
+  }
+  body.theme-jr {
+    --ink: #1e3a5f;
+    --paper: rgba(240, 249, 255, 0.92);
+    --accent: #38bdf8;
+    --accent-dark: #0284c7;
+  }
+  body.theme-mid {
+    --ink: #1f2937;
+    --paper: rgba(245, 255, 245, 0.93);
+    --accent: #22c55e;
+    --accent-dark: #15803d;
+  }
+  * { box-sizing: border-box; min-width: 0; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    background: linear-gradient(160deg, #1d2b64, #4b6cb7, #89f7fe);
+    color: var(--ink);
+    font: 500 17px/1.45 "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+    overflow: hidden;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+  h1, h2, p { margin: 0; }
+  h1, h2, b { font-weight: 900; }
+  button {
+    font: inherit;
+    font-weight: 900;
+    color: inherit;
+    border: 0;
+    cursor: pointer;
+    touch-action: manipulation;
+    transition: transform .12s ease, box-shadow .12s ease;
+  }
+  button:focus-visible {
+    outline: 4px solid #fff;
+    outline-offset: 3px;
+    box-shadow: 0 0 0 8px var(--ink);
+  }
+  svg { display: block; }
+  #bg {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+  }
+  #fx {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 1;
+    overflow: hidden;
+  }
+  .flake {
+    position: absolute;
+    top: -16px;
+    background: #fff;
+    border-radius: 50%;
+    opacity: .85;
+    animation: snow linear infinite;
+  }
+  @keyframes snow {
+    to { transform: translateY(110vh) translateX(24px); }
+  }
+  .star {
+    position: absolute;
+    background: #fff;
+    border-radius: 50%;
+    animation: twinkle 2.4s ease-in-out infinite alternate;
+  }
+  @keyframes twinkle {
+    from { opacity: .25; transform: scale(.8); }
+    to { opacity: 1; transform: scale(1.3); }
+  }
+
+  .view {
+    position: fixed;
+    inset: 0;
+    padding: 14px 16px;
+    z-index: 2;
+  }
+  .view[hidden] { display: none !important; }
+
+  .go {
+    background: linear-gradient(180deg, #ff6b57, #e4483b);
+    color: #fff;
+    border-radius: 20px;
+    padding: 12px 32px;
+    font-size: 24px;
+    box-shadow: 0 7px 0 #9c241d, 0 12px 24px rgba(0,0,0,.25);
+  }
+  .go:active, .pad:active { transform: translateY(5px); }
+  .lite {
+    background: var(--paper);
+    border-radius: 16px;
+    padding: 10px 22px;
+    min-height: 44px;
+    box-shadow: 0 4px 0 rgba(0,0,0,.18);
+  }
+
+  /* 入口分班畫面 */
+  #portal {
+    display: grid;
+    grid-template-rows: auto 1fr;
+    justify-items: center;
+    align-items: center;
+    gap: 18px;
+    text-align: center;
+    overflow: auto;
+  }
+  #portal .title-box {
+    background: rgba(20, 30, 70, 0.75);
+    backdrop-filter: blur(10px);
+    border: 3px solid rgba(255,255,255,.35);
+    border-radius: 28px;
+    padding: 12px 34px;
+    color: #fff;
+    box-shadow: 0 12px 32px rgba(0,0,0,.3);
+  }
+  #portal h1 { font-size: clamp(32px, 7vw, 56px); line-height: 1.15; }
+  #portal .title-box p { font-size: clamp(16px, 3vw, 22px); opacity: .92; margin-top: 4px; }
+  .class-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+    width: min(860px, 100%);
+  }
+  @media (max-width: 620px) {
+    .class-grid { grid-template-columns: 1fr; }
+  }
+  .class-card {
+    border-radius: 30px;
+    padding: 22px 18px;
+    display: grid;
+    justify-items: center;
+    gap: 10px;
+    border: 5px solid rgba(255,255,255,.85);
+    box-shadow: 0 12px 0 rgba(0,0,0,.22), 0 20px 40px rgba(0,0,0,.3);
+  }
+  .class-card:hover { transform: translateY(-6px); }
+  .card-jr {
+    background: linear-gradient(155deg, #e0f2fe 0%, #bae6fd 50%, #e9d5ff 100%);
+    color: #1e3a5f;
+  }
+  .card-mid {
+    background: linear-gradient(155deg, #dcfce7 0%, #bbf7d0 45%, #ede9fe 100%);
+    color: #1f2937;
+  }
+  .class-card svg { width: clamp(110px, 22vh, 170px); height: clamp(110px, 22vh, 170px); }
+  .class-card h2 { font-size: clamp(24px, 4.5vw, 34px); }
+  .class-card .badge {
+    background: rgba(255,255,255,.8);
+    padding: 4px 14px;
+    border-radius: 999px;
+    font-size: 15px;
+    font-weight: 700;
+  }
+
+  /* 選角畫面 */
+  #home {
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    justify-items: center;
+    text-align: center;
+    gap: 12px;
+    overflow: auto;
+  }
+  #home .head {
+    background: rgba(20, 30, 70, 0.72);
+    backdrop-filter: blur(10px);
+    border: 2px solid rgba(255,255,255,.35);
+    border-radius: 26px;
+    padding: 10px 28px;
+    color: #fff;
+  }
+  #home h1 { font-size: clamp(28px, 6vw, 48px); }
+  #heroes {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+    width: min(960px, 100%);
+    align-self: center;
+  }
+  #heroes button {
+    background: var(--paper);
+    backdrop-filter: blur(8px);
+    border: 4px solid rgba(255,255,255,.7);
+    border-radius: 26px;
+    padding: 12px 6px;
+    font-size: clamp(16px, 2.6vw, 21px);
+    box-shadow: 0 8px 0 rgba(0,0,0,.22);
+  }
+  #heroes svg { width: 100%; height: clamp(86px, 22vh, 190px); }
+  #heroes [aria-pressed="true"] {
+    background: var(--sun);
+    border-color: #fff;
+    transform: translateY(-10px);
+  }
+  @media (max-width: 580px) {
+    #heroes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    #heroes svg { height: 15vh; }
+  }
+  .home-actions {
+    display: flex;
+    gap: 14px;
+    align-items: center;
+    flex-wrap: wrap;
+    justify-content: center;
+    margin-bottom: 8px;
+  }
+
+  /* 地圖畫面 */
+  #map {
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    justify-items: center;
+    text-align: center;
+    gap: 12px;
+    overflow: auto;
+  }
+  #map h2 {
+    background: rgba(20, 30, 70, 0.72);
+    backdrop-filter: blur(10px);
+    border: 2px solid rgba(255,255,255,.35);
+    color: #fff;
+    border-radius: 24px;
+    padding: 8px 28px;
+    font-size: clamp(24px, 5vw, 38px);
+  }
+  #stops {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-content: center;
+    gap: 16px;
+    width: min(1000px, 100%);
+  }
+  #stops button {
+    width: clamp(138px, 17vw, 182px);
+    background: var(--paper);
+    border: 4px solid rgba(255,255,255,.8);
+    border-radius: 24px;
+    padding: 12px 8px;
+    font-size: 19px;
+    box-shadow: 0 8px 0 rgba(0,0,0,.22);
+  }
+  #stops svg { width: 100%; height: clamp(64px, 13vh, 106px); }
+  #stops small { display: block; font-size: 14px; font-weight: 500; opacity: .85; margin-top: 2px; }
+  #stops button:disabled {
+    background: rgba(100, 116, 139, 0.65);
+    color: #f1f5f9;
+    border-color: rgba(255,255,255,.25);
+    cursor: default;
+  }
+
+  /* 遊戲畫面 */
+  #play {
+    display: grid;
+    grid-template-rows: auto auto minmax(86px, 1fr) minmax(56px, 19vh) auto;
+    gap: 8px;
+  }
+  #hud { display: flex; align-items: center; gap: 10px; }
+  #hud button {
+    background: var(--paper);
+    border-radius: 14px;
+    min-height: 44px;
+    padding: 6px 14px;
+    box-shadow: 0 4px 0 rgba(0,0,0,.18);
+  }
+  #meter {
+    flex: 1;
+    height: 26px;
+    border-radius: 13px;
+    background: rgba(255,255,255,.85);
+    position: relative;
+    overflow: hidden;
+    box-shadow: inset 0 2px 4px rgba(0,0,0,.15);
+  }
+  #fill {
+    height: 100%;
+    width: 0;
+    background: linear-gradient(90deg, #facc15, #f97316);
+    transition: width .4s;
+  }
+  #meter i {
+    position: absolute;
+    left: 80%;
+    top: 0;
+    bottom: 0;
+    width: 4px;
+    background: var(--red);
+  }
+  #score {
+    background: var(--paper);
+    border-radius: 14px;
+    padding: 6px 12px;
+    min-width: 76px;
+    text-align: center;
+  }
+  #ask {
+    justify-self: center;
+    background: var(--paper);
+    backdrop-filter: blur(8px);
+    border: 4px solid #fff;
+    border-radius: 24px;
+    padding: 10px 22px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    width: min(860px, 100%);
+    box-shadow: 0 7px 0 rgba(0,0,0,.18);
+  }
+  #ask h2 { font-size: clamp(20px, 4.2vw, 32px); line-height: 1.25; }
+  #pic svg { width: clamp(86px, 15vh, 136px); height: clamp(86px, 15vh, 136px); }
+  #pic:empty { display: none; }
+  #pic svg.wide { width: min(74vw, 42vh, 380px); height: auto; }
+  @media (max-width: 560px) { #ask:has(.wide) { flex-direction: column; gap: 6px; } }
+
+  #opts, #lane { width: min(920px, 100%); justify-self: center; }
+  #opts {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    align-items: center;
+    grid-template-rows: minmax(0, 1fr);
+  }
+  #opts button {
+    position: relative;
+    height: 100%;
+    max-height: 250px;
+    background: rgba(255,255,255,.95);
+    border-radius: 26px;
+    border: 7px solid #fff;
+    padding: 6px;
+    box-shadow: 0 7px 0 rgba(0,0,0,.18);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+  #opts svg { width: 100%; height: 100%; max-height: 185px; }
+  #opts button.has-lbl svg { max-height: 145px; }
+  #opts .lbl {
+    font-size: clamp(14px, 2.4vw, 19px);
+    font-weight: 900;
+    margin-top: 2px;
+    color: var(--ink);
+  }
+  #opts .on { border-color: var(--red); transform: scale(1.04); }
+  #opts .yes { background: #d9f5c4; border-color: #22c55e; }
+  #opts .no { opacity: .35; animation: sh .35s; }
+  @keyframes sh { 25% { transform: translateX(-9px); } 75% { transform: translateX(9px); } }
+
+  #lane { position: relative; }
+  #me {
+    position: absolute;
+    bottom: 0;
+    height: 100%;
+    aspect-ratio: 1;
+    transform: translateX(-50%);
+    transition: left .25s;
+  }
+  #me svg { width: 100%; height: 100%; overflow: visible; }
+  #me.hop { animation: hop .5s; }
+  @keyframes hop { 45% { transform: translate(-50%, -55%); } }
+
+  #pads {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 12px;
+    width: min(620px, 100%);
+    justify-self: center;
+    padding-bottom: 8px;
+  }
+  .pad {
+    height: clamp(54px, 10vh, 78px);
+    border-radius: 22px;
+    background: var(--sun);
+    box-shadow: 0 7px 0 #b57a08;
+    font-size: 24px;
+    display: grid;
+    place-items: center;
+  }
+  .pad svg { width: 40px; height: 40px; }
+  #jump { background: var(--red); color: #fff; box-shadow: 0 7px 0 #9c241d; }
+
+  /* 結算畫面 */
+  #end {
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    text-align: center;
+    gap: 12px;
+    overflow: auto;
+  }
+  #card {
+    background: var(--paper);
+    border: 5px solid #fff;
+    border-radius: 34px;
+    padding: 22px clamp(20px, 6vw, 60px) 30px;
+    display: grid;
+    justify-items: center;
+    gap: 10px;
+    box-shadow: 0 12px 0 rgba(0,0,0,.22);
+  }
+  #card h2 { font-size: clamp(28px, 6vw, 42px); }
+  #card #who svg { height: min(26vh, 180px); width: min(26vh, 180px); }
+  #pts { font-size: 44px; font-weight: 900; color: var(--red); line-height: 1; }
+  #btns { display: flex; flex-wrap: wrap; gap: 14px; justify-content: center; margin-top: 6px; }
+  .bit {
+    position: fixed;
+    top: -20px;
+    width: 14px;
+    height: 20px;
+    border-radius: 4px;
+    animation: fall 3.2s linear forwards;
+    pointer-events: none;
+    z-index: 9;
+  }
+  @keyframes fall { to { transform: translateY(110vh) rotate(700deg); } }
+</style>
+</head>
+<body class="theme-jr">
+<svg id="bg" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg>
+<div id="fx" aria-hidden="true"></div>
+
+<!-- 1. 雙班級入口 -->
+<main id="portal" class="view">
+  <div class="title-box">
+    <h1>玩具房大冒險</h1>
+    <p>請先選擇你的班級，一起去闖關吧！</p>
+  </div>
+  <div class="class-grid">
+    <button class="class-card card-jr" id="pickJr">
+      <div id="jrBadgeSvg"></div>
+      <h2>小班・冰雪冒險</h2>
+      <span class="badge">數字 1～5 ｜ 健康食物屋</span>
+    </button>
+    <button class="class-card card-mid" id="pickMid">
+      <div id="midBadgeSvg"></div>
+      <h2>中班・太空救援</h2>
+      <span class="badge">數字 1～30 ｜ 救援車基地</span>
+    </button>
+  </div>
+</main>
+
+<!-- 2. 選角畫面 -->
+<main id="home" class="view" hidden>
+  <div class="head">
+    <h1 id="homeTitle">小班・冰雪冒險</h1>
+    <p>選一個夥伴，一起出發！</p>
+  </div>
+  <div id="heroes"></div>
+  <div class="home-actions">
+    <button class="lite" id="toPortal">回入口換班級</button>
+    <button class="go" id="start">出發！</button>
+  </div>
+</main>
+
+<!-- 3. 關卡地圖 -->
+<main id="map" class="view" hidden>
+  <h2 id="mapTitle">要去哪一關？</h2>
+  <div id="stops"></div>
+  <div class="home-actions">
+    <button class="lite" id="swap">換夥伴</button>
+    <button class="lite" id="mapPortal">換班級</button>
+  </div>
+</main>
+
+<!-- 4. 闖關遊戲 -->
+<main id="play" class="view" hidden>
+  <div id="hud">
+    <button id="back">離開</button>
+    <div id="meter" role="img" aria-label="分數條，紅線是80分"><div id="fill"></div><i></i></div>
+    <b id="score">0 分</b>
+    <button id="say">🔊 再聽一次</button>
+  </div>
+  <div id="ask">
+    <div id="pic"></div>
+    <h2 id="q" aria-live="polite"></h2>
+  </div>
+  <div id="opts"></div>
+  <div id="lane"><div id="me"></div></div>
+  <div id="pads">
+    <button class="pad" id="left" aria-label="往左"><svg viewBox="0 0 40 40"><path d="M27 6 11 20l16 14z" fill="#3a2140" stroke="#3a2140" stroke-width="5" stroke-linejoin="round"/></svg></button>
+    <button class="pad" id="jump">選這個</button>
+    <button class="pad" id="right" aria-label="往右"><svg viewBox="0 0 40 40"><path d="M13 6l16 14-16 14z" fill="#3a2140" stroke="#3a2140" stroke-width="5" stroke-linejoin="round"/></svg></button>
+  </div>
+</main>
+
+<!-- 5. 結算畫面 -->
+<main id="end" class="view" hidden>
+  <div id="card">
+    <div id="who"></div>
+    <h2 id="et"></h2>
+    <div id="pts"></div>
+    <p id="em"></p>
+    <div id="btns">
+      <button class="go" id="next"></button>
+      <button class="lite" id="tomap">看地圖</button>
+    </div>
+  </div>
+</main>
+
+<script>
+{
+  const $ = i => document.getElementById(i);
+  const W = (s, v = '0 0 100 100') => `<svg viewBox="${v}" aria-hidden="true">${s}</svg>`;
+  const C = (x, y, r, f, e = '') => `<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" ${e}/>`;
+  const E = (x, y, a, b, f, e = '') => `<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="${f}" ${e}/>`;
+  const R = (x, y, w, h, f, r = 0, e = '') => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${f}" ${e}/>`;
+  const P = (d, f, e = '') => `<path d="${d}" fill="${f}" ${e}/>`;
+  const L = (d, c, w = 3) => P(d, 'none', `stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"`);
+  const K = '#24304c';
+  const eyes = (a, b, y, r = 3.8) => C(a, y, r, K) + C(b, y, r, K) + C(a + 1.2, y - 1.3, r / 3, '#fff') + C(b + 1.2, y - 1.3, r / 3, '#fff');
+  const smile = (x, y, w = 6) => L(`M${x - w} ${y}q${w} ${w} ${w * 2} 0`, K, 2.5);
+
+  /* 原創童話公主風（小班） */
+  const princess = (hair, dress, trim, crown) =>
+    E(50, 44, 24, 25, hair) +
+    P('M26 94 L35 58 H65 L74 94 Z', dress) +
+    P('M32 76 Q50 86 68 76 L72 94 H28 Z', trim, 'opacity=".55"') +
+    C(50, 40, 17, '#ffe0c4') +
+    P('M33 38 Q50 22 67 38 Q62 28 50 27 Q38 28 33 38 Z', hair) +
+    P('M40 24 L44 12 L50 20 L56 12 L60 24 Z', crown) +
+    C(50, 19, 2.5, '#fff') +
+    eyes(43, 57, 41, 3) +
+    C(39, 46, 2.8, '#ffb3c1') + C(61, 46, 2.8, '#ffb3c1') +
+    smile(50, 47, 5);
+
+  const jrHeroes = [
+    { n: '冰晶小公主', d: princess('#e0f2fe', '#38bdf8', '#bae6fd', '#7dd3fc') },
+    { n: '暖陽小公主', d: princess('#7c2d12', '#facc15', '#fef08a', '#fbbf24') },
+    { n: '花瓣小公主', d: princess('#6b21a8', '#f472b6', '#fbcfe8', '#e879f9') },
+    { n: '海洋小公主', d: princess('#1e293b', '#14b8a6', '#99f6e4', '#fde047') }
+  ];
+
+  /* 原創玩具夥伴風（中班） */
+  const midHeroes = [
+    {
+      n: '星際小隊長',
+      d: P('M22 92 Q22 52 50 52 Q78 52 78 92 Z', '#f8fafc', 'stroke="#94a3b8" stroke-width="2"') +
+         P('M28 60 H72 L66 86 H34 Z', '#22c55e') +
+         C(50, 68, 5, '#ef4444') + C(39, 70, 3, '#3b82f6') + C(61, 70, 3, '#eab308') +
+         P('M24 54 Q50 42 76 54 L72 62 H28 Z', '#7e22ce') +
+         C(50, 36, 22, '#e2e8f0', 'stroke="#94a3b8" stroke-width="2"') +
+         C(50, 36, 15, '#ffe0c4') +
+         eyes(43, 57, 36, 3) + smile(50, 42, 5) +
+         P('M28 32 Q50 18 72 32', 'none', 'stroke="#38bdf8" stroke-width="3" opacity=".6"')
+    },
+    {
+      n: '牛仔小英雄',
+      d: P('M26 92 L34 56 H66 L74 92 Z', '#2563eb') +
+         R(34, 54, 32, 20, '#facc15', 4) +
+         P('M36 54 L50 66 L64 54 Z', '#ef4444') +
+         C(50, 38, 17, '#ffe0c4') +
+         E(50, 22, 30, 7, '#92400e') +
+         P('M34 22 Q36 8 50 8 Q64 8 66 22 Z', '#b45309') +
+         L('M34 20 H66', '#facc15', 3) +
+         eyes(43, 57, 38, 3) + smile(50, 44, 5)
+    },
+    {
+      n: '火箭小恐龍',
+      d: R(14, 50, 14, 28, '#cbd5e1', 6) + P('M14 78 L21 92 L28 78 Z', '#f97316') +
+         R(72, 50, 14, 28, '#cbd5e1', 6) + P('M72 78 L79 92 L86 78 Z', '#f97316') +
+         E(50, 66, 26, 26, '#22c55e') + E(50, 69, 15, 17, '#bbf7d0') +
+         E(50, 36, 24, 20, '#16a34a') +
+         eyes(41, 59, 34, 3.5) + smile(50, 43, 6) +
+         C(38, 22, 5, '#4ade80') + C(50, 18, 6, '#4ade80') + C(62, 22, 5, '#4ade80')
+    },
+    {
+      n: '發條小太空狗',
+      d: L('M30 68 Q50 56 70 68 Q50 80 30 68', '#94a3b8', 5) +
+         E(26, 66, 15, 14, '#b45309') + E(74, 66, 15, 14, '#b45309') +
+         C(26, 40, 20, '#d97706') + E(12, 42, 7, 15, '#78350f') + E(40, 42, 7, 15, '#78350f') +
+         C(26, 44, 5, K) + eyes(20, 32, 34, 3) +
+         R(18, 76, 8, 14, '#92400e', 3) + R(72, 76, 8, 14, '#92400e', 3) +
+         C(74, 48, 8, '#ef4444')
+    }
+  ];
+
+  /* 動物 */
+  const face = (c, ear, ex) => ear + E(50, 54, 33, 31, c) + ex;
+  const A = {
+    貓: face('#f3a04a', P('M20 42 22 10 46 28zM80 42 78 10 54 28z', '#f3a04a') + P('M26 30l1-11 9 7zM74 30l-1-11-9 7z', '#f7c4b0'), L('M50 25v9M41 27l1 7M59 27l-1 7', '#b9641c') + eyes(37, 63, 50, 5) + P('M45 59h10l-5 6z', '#d9576a') + smile(50, 67, 6) + L('M10 56l16 3M10 68l16-3M90 56l-16 3M90 68l-16-3', K, 2)),
+    狗: face('#d9a36a', '', eyes(38, 62, 47, 5) + E(50, 67, 16, 13, '#fbead0') + E(50, 60, 7, 5, K) + P('M45 71h10v7q-5 6-10 0z', '#e8697a') + E(17, 50, 10, 24, '#7c4a2a', 'transform="rotate(12 17 50)"') + E(83, 50, 10, 24, '#7c4a2a', 'transform="rotate(-12 83 50)"')),
+    兔子: face('#f4f0f4', E(36, 24, 9, 23, '#dcd0de') + E(64, 24, 9, 23, '#dcd0de') + E(36, 25, 4, 16, '#f5a9bd') + E(64, 25, 4, 16, '#f5a9bd'), eyes(37, 63, 52, 5) + E(50, 61, 4, 3, '#e8697a') + R(45, 68, 10, 10, '#fff', 2, 'stroke="#a996ad" stroke-width="1.5"')),
+    大象: E(18, 46, 18, 25, '#7f97b3') + E(82, 46, 18, 25, '#7f97b3') + E(50, 44, 28, 30, '#9db3cb') + P('M40 50h20v28q0 6 8 5l2 9q-22 6-24-12z', '#9db3cb') + eyes(37, 63, 42, 5),
+    青蛙: E(50, 60, 38, 30, '#62b04a') + C(28, 28, 15, '#62b04a') + C(72, 28, 15, '#62b04a') + C(28, 27, 9, '#fff') + C(72, 27, 9, '#fff') + eyes(29, 71, 28, 5) + L('M26 62q24 20 48 0', K, 4),
+    獅子: [...Array(12)].map((_, i) => C(50 + 33 * Math.cos(i * .5236), 51 + 33 * Math.sin(i * .5236), 13, '#b5601d')).join('') + C(50, 52, 30, '#f5bd55') + eyes(39, 61, 46, 5) + P('M43 55h14l-7 8z', '#7c3a1a') + smile(43, 65, 7) + smile(57, 65, 7),
+    牛: P('M24 26Q12 20 16 8q8 12 18 12zM76 26q12-6 8-18-8 12-18 12z', '#d9b98a') + E(50, 50, 29, 34, '#fff', 'stroke="#cfc3c9" stroke-width="2"') + P('M24 40q0-22 20-23 3 24-14 34z', '#3a2f38') + E(50, 72, 24, 15, '#f7b5b5') + eyes(37, 63, 46, 4),
+    鴨子: P('M30 52q-4-34 20-36 24 0 20 26-2 10 12 8 14-2 14-12 6 48-36 50-44 0-44-32 0-10 14-4z', '#ffd23e') + P('M34 34 8 38q4 10 28 8z', '#f08a24') + C(45, 31, 4.5, K)
+  };
+
+  /* 東西與健康食物 */
+  const O = {
+    球: C(50, 50, 40, '#fff') + P('M50 10a40 40 0 0 1 35 20Q62 34 50 50z', '#e4483b') + P('M85 70A40 40 0 0 1 50 90V50q14 16 35 20z', '#2f7fd1') + P('M15 70a40 40 0 0 1 0-40q23 4 35 20-12 16-35 20z', '#ffc53d') + C(50, 50, 40, 'none', 'stroke="#cbb9cf" stroke-width="2"'),
+    香蕉: P('M20 16q6-4 11 1 0 42 54 46 6 6 1 12-40 16-60-14-12-20-6-45z', '#ffd53d') + L('M27 30q4 36 50 41', '#dba61c', 3),
+    葡萄: [[32,40],[50,40],[68,40],[41,55],[59,55],[50,70],[42,70],[58,70],[50,84]].map(p => C(...p, 11, '#8447b0') + C(p[0]-3, p[1]-3, 3, '#c08ddb')).join('') + L('M50 30V12', '#6b3d1e', 5)
+  };
+
+  const HF = {
+    蘋果: P('M50 30C30 16 10 30 14 56c3 22 18 38 28 34q8-3 16 0c10 4 25-12 28-34 4-26-16-40-36-26z', '#e03a35') + L('M50 32q0-14 7-20', '#6b3d1e', 5) + P('M56 20q12-14 24-6-8 14-24 6z', '#58a844'),
+    草莓: P('M50 94C26 84 12 56 20 38q14-14 60 0c8 18-6 46-30 56z', '#e8364a') + P('M50 38 24 44l8-14-10-8h18l10-14 10 14h18l-10 8 8 14z', '#4f9e41') + [[36,56],[50,54],[64,56],[43,69],[57,69],[50,81]].map(p => E(...p, 2, 3, '#ffe08a')).join(''),
+    花椰菜: R(43, 56, 14, 30, '#84cc16', 5) + C(36, 44, 18, '#16a34a') + C(64, 44, 18, '#16a34a') + C(50, 32, 20, '#22c55e'),
+    紅蘿蔔: P('M36 32 L64 32 L50 92 Z', '#f97316') + P('M50 32 L38 12 M50 32 L50 10 M50 32 L62 12', 'none', 'stroke="#22c55e" stroke-width="5" stroke-linecap="round"'),
+    牛奶: R(28, 30, 44, 58, '#fff', 6, 'stroke="#38bdf8" stroke-width="3"') + P('M28 30 L50 14 L72 30 Z', '#e0f2fe', 'stroke="#38bdf8" stroke-width="3"') + R(28, 50, 44, 18, '#38bdf8')
+  };
+
+  const JUNK = {
+    糖果: C(50, 50, 20, '#f472b6') + P('M30 50 L12 36 L12 64 Z M70 50 L88 36 L88 64 Z', '#fb7185') + L('M42 44 L58 56', '#fff', 4),
+    甜甜圈: C(50, 50, 34, '#d97706') + C(50, 50, 12, '#fff') + P('M20 46 Q35 20 50 20 Q65 20 80 46 Q70 52 60 44 Q50 52 40 44 Q30 52 20 46 Z', '#f472b6'),
+    汽水: R(30, 26, 40, 62, '#ef4444', 8) + R(30, 22, 40, 8, '#cbd5e1', 3) + R(30, 48, 40, 14, '#fff'),
+    薯條: P('M26 42 L32 88 H68 L74 42 Z', '#ef4444') + R(32, 16, 8, 34, '#facc15', 3) + R(46, 12, 8, 38, '#facc15', 3) + R(60, 18, 8, 32, '#facc15', 3)
+  };
+
+  /* 功能車（中班救援車基地） */
+  const VEH = {
+    消防車: { desc: '會噴水救火的車是哪一輛？', s: R(10, 32, 58, 38, '#ef4444', 6) + R(68, 40, 22, 30, '#ef4444', 6) + R(72, 44, 14, 14, '#bae6fd', 3) + R(14, 24, 48, 8, '#e2e8f0', 3) + C(28, 72, 10, K) + C(72, 72, 10, K) + C(78, 36, 4, '#facc15') },
+    救護車: { desc: '載生病的人去醫院的是哪一輛？', s: R(10, 32, 60, 38, '#fff', 6, 'stroke="#94a3b8" stroke-width="2"') + R(68, 42, 22, 28, '#fff', 6, 'stroke="#94a3b8" stroke-width="2"') + R(35, 42, 10, 22, '#ef4444') + R(29, 48, 22, 10, '#ef4444') + C(28, 72, 10, K) + C(72, 72, 10, K) + C(74, 38, 4, '#ef4444') },
+    警車: { desc: '保護大家、抓壞人的是哪一輛？', s: R(10, 48, 80, 22, '#1e293b', 8) + P('M24 48 L36 30 H64 L76 48 Z', '#fff', 'stroke="#1e293b" stroke-width="2"') + R(42, 23, 8, 7, '#ef4444') + R(50, 23, 8, 7, '#3b82f6') + C(28, 72, 10, K) + C(72, 72, 10, K) },
+    垃圾車: { desc: '幫忙載走垃圾、保持乾淨的是哪一輛？', s: R(10, 30, 56, 40, '#facc15', 6) + R(68, 42, 22, 28, '#eab308', 6) + R(72, 46, 14, 12, '#bae6fd', 3) + C(28, 72, 10, K) + C(72, 72, 10, K) },
+    怪手: { desc: '幫忙挖土蓋房子的是哪一輛？', s: R(16, 42, 34, 24, '#f59e0b', 5) + R(12, 66, 44, 12, '#334155', 6) + L('M50 50 L72 24 L86 48', '#f59e0b', 9) + P('M80 46 L94 46 L88 64 Z', '#475569') },
+    校車: { desc: '每天載小朋友去上學的是哪一輛？', s: R(8, 30, 84, 40, '#fbbf24', 10) + R(16, 38, 14, 14, '#e0f2fe', 3) + R(34, 38, 14, 14, '#e0f2fe', 3) + R(52, 38, 14, 14, '#e0f2fe', 3) + R(70, 38, 14, 14, '#e0f2fe', 3) + C(26, 72, 10, K) + C(74, 72, 10, K) }
+  };
+
+  const col = { 紅色: '#e23b32', 黃色: '#ffd12e', 藍色: '#2a74d0', 綠色: '#43a047', 橘色: '#ff8a1f', 紫色: '#8445b5', 粉紅色: '#f78fb4' };
+  const paint = c => E(50, 28, 34, 9, '#a9a0ad') + P('M16 28h68l-5 58q-29 10-58 0z', '#cfc7d2') + E(50, 28, 30, 7, c) + P('M22 30q28 9 56 0v20q-5 6-9 0v18q-6 8-12 0V52q-5-6-10 0v8q-6 7-11 0V48q-7 6-14 0z', c);
+  const num = n => `<text x="50" y="75" text-anchor="middle" font-size="${n > 9 ? 54 : 74}" font-weight="900" font-family="Noto Sans TC,sans-serif" fill="${['#e23b32','#2a74d0','#16a34a','#8445b5','#ea580c'][n % 5]}">${n}</text>`;
+  const many = (s, n) => {
+    const c = n < 2 ? 1 : n < 5 ? 2 : 3, r = Math.ceil(n / c), z = Math.min(92 / c, 92 / r);
+    return [...Array(n)].map((_, i) => {
+      const y = i / c | 0, k = y == r - 1 ? n - y * c : c;
+      return `<g transform="translate(${50 - k * z / 2 + (i % c) * z + z * .05} ${50 - r * z / 2 + y * z + z * .05}) scale(${z * .009})">${s}</g>`;
+    }).join('');
+  };
+  const row = (s, n) => {
+    const cols = n > 10 ? 5 : 5, rows = Math.ceil(n / cols);
+    return `<svg class="wide" viewBox="0 0 200 ${rows * 36}" aria-hidden="true">${[...Array(n)].map((_, i) => `<g transform="translate(${(i % cols) * 40 + 4} ${(i / cols | 0) * 36 + 2}) scale(.32)">${s}</g>`).join('')}</svg>`;
+  };
+  const tenPlus = n => {
+    const tens = Math.floor(n / 10), ones = n % 10;
+    let out = '';
+    for (let i = 0; i < tens; i++) {
+      out += `<g transform="translate(${10 + i * 54} 8)">${R(0,0,46,56,'#e0f2fe',8,'stroke="#0284c7" stroke-width="2"')}<text x="23" y="38" text-anchor="middle" font-size="26" font-weight="900" fill="#0369a1">10</text></g>`;
+    }
+    for (let j = 0; j < ones; j++) {
+      out += C(18 + tens * 54 + (j % 3) * 18, 22 + (j / 3 | 0) * 18, 7, '#f59e0b');
+    }
+    return `<svg class="wide" viewBox="0 0 260 72" aria-hidden="true">${out}</svg>`;
+  };
+
+  /* 工具與出題 */
+  const sh = a => { a = [...a]; for (let i = a.length; i-- > 1;) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const any = (o, k, not = []) => sh(Object.keys(o).filter(x => !not.includes(x))).slice(0, k);
+  const near = (n, max = 5, gap = 1) => sh([...Array(max)].map((_, i) => i + 1).filter(x => x !== n && Math.abs(x - n) >= gap && Math.abs(x - n) <= Math.max(4, gap + 3))).slice(0, 2);
+
+  const mk = (t, pic, right, wrong, name, rightLbl = '', wrongLbls = [], say = t) => ({
+    t, pic, say,
+    o: sh([
+      { s: right, ok: 1, n: name, lbl: rightLbl },
+      ...wrong.map((s, idx) => ({ s, lbl: wrongLbls[idx] || '' }))
+    ])
+  });
+
+  const makeHealthQ = () => {
+    const h = any(HF, 1)[0], jks = any(JUNK, 2);
+    return mk('哪一個是健康的食物？', '', HF[h], jks.map(k => JUNK[k]), h, h, jks);
+  };
+  const makeVehQ = () => {
+    const v = any(VEH, 1)[0], others = any(VEH, 2, [v]);
+    return mk(VEH[v].desc, '', VEH[v].s, others.map(k => VEH[k].s), v, v, others);
+  };
+
+  const jrLevels = [
+    {
+      n: '冰雪數字屋', k: '數字 1～5', i: () => num(3),
+      q: () => {
+        const ns = sh([1, 2, 3, 4, 5]);
+        return [
+          mk(`🔊 請仔細聽，找出正確的數字！`, '', num(ns[0]), near(ns[0], 5).map(num), ns[0], '', [], `哪一個是數字 ${ns[0]}？`),
+          mk(`🔊 請仔細聽，找出正確的數字！`, '', num(ns[1]), near(ns[1], 5).map(num), ns[1], '', [], `哪一個是數字 ${ns[1]}？`),
+          mk(`數一數，有幾個蘋果？`, row(HF.蘋果, ns[2]), num(ns[2]), near(ns[2], 5).map(num), ns[2]),
+          mk(`數一數，有幾顆球？`, row(O.球, ns[3]), num(ns[3]), near(ns[3], 5).map(num), ns[3]),
+          mk(`哪一格有 ${ns[4]} 顆草莓？`, '', many(HF.草莓, ns[4]), near(ns[4], 5).map(x => many(HF.草莓, x)), ns[4])
+        ];
+      }
+    },
+    {
+      n: '極光調色盤', k: '認識顏色', i: () => paint(col.藍色),
+      q: () => any(col, 5).map(c => mk(`${c}在哪裡？`, '', paint(col[c]), any(col, 2, [c]).map(x => paint(col[x])), c))
+    },
+    {
+      n: '雪國動物島', k: '認識動物', i: () => A.兔子,
+      q: () => any(A, 5).map(k => mk(`${k}在哪裡？`, '', A[k], any(A, 2, [k]).map(x => A[x]), k, k, []))
+    },
+    {
+      n: '健康食物屋', k: '哪些食物健康', i: () => HF.花椰菜,
+      q: () => [...Array(5)].map(makeHealthQ)
+    },
+    {
+      n: '冰晶音樂盒', k: '全部一起來', i: () => P('M50 8l13 27 30 4-22 21 5 30-26-14-26 14 5-30L7 39l30-4z', '#38bdf8'),
+      q: () => {
+        const n = 1 + (Math.random() * 5 | 0);
+        return [
+          mk(`🔊 請仔細聽，找出正確的數字！`, '', num(n), near(n, 5).map(num), n, '', [], `哪一個是數字 ${n}？`),
+          mk(`數一數，有幾個紅蘿蔔？`, row(HF.紅蘿蔔, n), num(n), near(n, 5).map(num), n),
+          makeHealthQ(),
+          mk(`綠色在哪裡？`, '', paint(col.綠色), [paint(col.紅色), paint(col.黃色)], '綠色'),
+          mk(`大象在哪裡？`, '', A.大象, [A.貓, A.鴨子], '大象')
+        ];
+      }
+    }
+  ];
+
+  const midLevels = [
+    {
+      n: '星際數字艦', k: '數字 1～30', i: () => num(20),
+      q: () => {
+        const n1 = 10 + (Math.random() * 21 | 0);
+        const n2 = 1 + (Math.random() * 30 | 0);
+        const n3 = 11 + (Math.random() * 19 | 0);
+        const n4 = 6 + (Math.random() * 10 | 0);
+        const big = 15 + (Math.random() * 16 | 0);
+        const smalls = sh([...Array(big - 1)].map((_, i) => i + 1)).slice(0, 2);
+        return [
+          mk(`🔊 請仔細聽，找出正確的數字！`, '', num(n1), near(n1, 30, 2).map(num), n1, '', [], `哪一個是數字 ${n1}？`),
+          mk(`一袋有 10 個，加起來有幾個？`, tenPlus(n3), num(n3), near(n3, 30, 1).map(num), n3),
+          mk(`🔊 請仔細聽，找出正確的數字！`, '', num(n2), near(n2, 30, 2).map(num), n2, '', [], `哪一個是數字 ${n2}？`),
+          mk(`數一數，有幾顆球？`, row(O.球, n4), num(n4), near(n4, 15, 1).map(num), n4),
+          mk(`哪一個數字最大？`, '', num(big), smalls.map(num), big)
+        ];
+      }
+    },
+    {
+      n: '雷射色彩站', k: '進階顏色', i: () => paint(col.紫色),
+      q: () => {
+        const c = any(col, 3);
+        return [
+          ...c.map(x => mk(`${x}在哪裡？`, '', paint(col[x]), any(col, 2, [x]).map(y => paint(col[y])), x)),
+          mk('香蕉是什麼顏色？', O.香蕉, paint(col.黃色), [paint(col.藍色), paint(col.紫色)], '黃色'),
+          mk('葡萄是什麼顏色？', O.葡萄, paint(col.紫色), [paint(col.橘色), paint(col.綠色)], '紫色')
+        ];
+      }
+    },
+    {
+      n: '太空動物區', k: '動物特徵', i: () => A.獅子,
+      q: () => {
+        const facts = [
+          ['誰會「汪汪」叫？', '狗'],
+          ['誰會「喵喵」叫？', '貓'],
+          ['誰的鼻子長長的？', '大象'],
+          ['誰會「哞哞」叫？', '牛'],
+          ['誰的脖子有一圈鬃毛？', '獅子']
+        ];
+        return sh(facts).map(([t, k]) => mk(t, '', A[k], any(A, 2, [k]).map(x => A[x]), k, k, []));
+      }
+    },
+    {
+      n: '救援車基地', k: '功能車用途', i: () => VEH.消防車.s,
+      q: () => sh(Object.keys(VEH)).slice(0, 5).map(v => {
+        const others = any(VEH, 2, [v]);
+        return mk(VEH[v].desc, '', VEH[v].s, others.map(k => VEH[k].s), v, v, others);
+      })
+    },
+    {
+      n: '銀河總部', k: '全部一起來', i: () => P('M50 8l13 27 30 4-22 21 5 30-26-14-26 14 5-30L7 39l30-4z', '#22c55e'),
+      q: () => {
+        const n = 12 + (Math.random() * 19 | 0);
+        return [
+          mk(`🔊 請仔細聽，找出正確的數字！`, '', num(n), near(n, 30, 2).map(num), n, '', [], `哪一個是數字 ${n}？`),
+          mk(`一袋有 10 個，加起來有幾個？`, tenPlus(n), num(n), near(n, 30, 1).map(num), n),
+          makeVehQ(),
+          mk('誰的耳朵長長的，會蹦蹦跳？', '', A.兔子, [A.牛, A.青蛙], '兔子', '兔子', []),
+          makeHealthQ()
+        ];
+      }
+    }
+  ];
+
+  /* 背景場景 */
+  const drawBg = mode => {
+    if (mode === 'jr') {
+      $('bg').innerHTML =
+        `<defs><linearGradient id="g" x2="0" y2="1"><stop stop-color="#1e3a8a"/><stop offset=".55" stop-color="#38bdf8"/><stop offset="1" stop-color="#e0f2fe"/></linearGradient></defs>` +
+        R(0, 0, 1200, 800, 'url(#g)') +
+        P('M0 560 Q300 480 600 540 T1200 520 V800 H0 Z', '#bae6fd') +
+        P('M0 640 Q400 580 800 650 T1200 620 V800 H0 Z', '#f0f9ff') +
+        P('M520 520 V300 L560 220 L600 300 V520 Z M460 520 V360 L490 290 L520 360 Z M600 520 V360 L630 290 L660 360 Z', '#7dd3fc', 'opacity=".85"');
+      $('fx').innerHTML = [...Array(26)].map((_, i) =>
+        `<div class="flake" style="left:${Math.random() * 100}%;width:${4 + i % 6}px;height:${4 + i % 6}px;animation-duration:${5 + Math.random() * 6}s;animation-delay:${-Math.random() * 8}s"></div>`
+      ).join('');
+    } else {
+      $('bg').innerHTML =
+        `<defs><linearGradient id="g" x2="0" y2="1"><stop stop-color="#0f172a"/><stop offset=".6" stop-color="#312e81"/><stop offset="1" stop-color="#15803d"/></linearGradient></defs>` +
+        R(0, 0, 1200, 800, 'url(#g)') +
+        C(960, 190, 90, '#4ade80', 'opacity=".35"') +
+        C(960, 190, 68, '#22c55e', 'opacity=".5"') +
+        P('M0 610 Q300 540 650 610 T1200 580 V800 H0 Z', '#1e293b') +
+        P('M0 660 Q350 610 750 670 T1200 650 V800 H0 Z', '#334155');
+      $('fx').innerHTML = [...Array(30)].map((_, i) =>
+        `<div class="star" style="left:${Math.random() * 100}%;top:${Math.random() * 68}%;width:${2 + i % 4}px;height:${2 + i % 4}px;animation-delay:${-Math.random() * 3}s"></div>`
+      ).join('');
+    }
+  };
+
+  /* 音效與語音 */
+  let ac;
+  const tone = (...f) => {
+    try {
+      ac ??= new (window.AudioContext || webkitAudioContext)();
+      ac.resume();
+      f.forEach((h, i) => {
+        const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + i * .11;
+        o.type = 'triangle';
+        o.frequency.value = h;
+        g.gain.setValueAtTime(.14, t);
+        g.gain.exponentialRampToValueAtTime(.001, t + .22);
+        o.connect(g).connect(ac.destination);
+        o.start(t);
+        o.stop(t + .24);
+      });
+    } catch {}
+  };
+  const talk = t => {
+    try {
+      const u = new SpeechSynthesisUtterance(t);
+      const v = speechSynthesis.getVoices();
+      u.lang = 'zh-TW';
+      u.voice = v.find(x => /zh.TW/i.test(x.lang)) || v.find(x => /^zh/i.test(x.lang)) || null;
+      u.rate = .88;
+      u.pitch = 1.1;
+      speechSynthesis.cancel();
+      speechSynthesis.speak(u);
+    } catch {}
+  };
+
+  /* 遊戲狀態 */
+  let mode = 'jr';
+  let S = { jr: { hero: 0, open: 0, best: [0,0,0,0,0] }, mid: { hero: 0, open: 0, best: [0,0,0,0,0] } };
+  try {
+    const saved = JSON.parse(localStorage.getItem('toyroom_v2'));
+    if (saved?.jr && saved?.mid) S = saved;
+  } catch {}
+  const save = () => { try { localStorage.setItem('toyroom_v2', JSON.stringify(S)); } catch {} };
+
+  const curHeroes = () => mode === 'jr' ? jrHeroes : midHeroes;
+  const curLevels = () => mode === 'jr' ? jrLevels : midLevels;
+  const curState = () => S[mode];
+
+  let view = 'portal', lv = 0, Q = [], qi = 0, pts = 0, at = 1, tries = 0, busy = false, timer;
+  const show = v => {
+    clearTimeout(timer);
+    view = v;
+    for (const id of ['portal', 'home', 'map', 'play', 'end']) $(id).hidden = id !== v;
+    document.body.className = mode === 'jr' ? 'theme-jr' : 'theme-mid';
+    drawBg(mode);
+  };
+
+  const renderHeroes = () => {
+    const hs = curHeroes(), st = curState();
+    $('homeTitle').textContent = mode === 'jr' ? '小班・冰雪冒險' : '中班・太空救援';
+    $('heroes').innerHTML = hs.map((h, i) => `<button data-i="${i}" aria-pressed="${i === st.hero}">${W(h.d)}${h.n}</button>`).join('');
+  };
+
+  const pickHero = i => {
+    const st = curState();
+    st.hero = (i + 4) % 4;
+    renderHeroes();
+    tone(520, 660);
+    talk(curHeroes()[st.hero].n);
+    save();
+  };
+
+  const goMap = () => {
+    const st = curState(), ls = curLevels();
+    $('mapTitle').textContent = mode === 'jr' ? '小班冒險地圖' : '中班太空地圖';
+    $('stops').innerHTML = ls.map((l, i) =>
+      i <= st.open
+        ? `<button data-i="${i}">${W(l.i())}${i + 1} ${l.n}<small>${st.best[i] ? `最高 ${st.best[i]} 分` : l.k}</small></button>`
+        : `<button disabled aria-label="第 ${i + 1} 關還沒打開">${W(R(16,40,68,50,'#ffc53d',5)+R(10,28,80,17,'#ffd76a',5)+R(43,28,14,62,'#e4483b'))}第 ${i + 1} 關<small>還沒打開</small></button>`
+    ).join('');
+    show('map');
+  };
+
+  const score = () => { $('fill').style.width = pts + '%'; $('score').textContent = pts + ' 分'; };
+  const mark = () => {
+    [...$('opts').children].forEach((b, i) => b.classList.toggle('on', i === at));
+    $('me').style.left = (at * 2 + 1) / 6 * 100 + '%';
+  };
+
+  const ask = () => {
+    const q = Q[qi];
+    busy = false; tries = 0; at = 1;
+    score();
+    $('q').textContent = q.t;
+    $('pic').innerHTML = q.pic ? (q.pic.startsWith('<svg') ? q.pic : W(q.pic)) : '';
+    $('opts').innerHTML = q.o.map((o, i) =>
+      `<button data-i="${i}" class="${o.lbl ? 'has-lbl' : ''}" tabindex="-1" aria-label="第 ${i + 1} 個答案">${W(o.s)}${o.lbl ? `<span class="lbl">${o.lbl}</span>` : ''}</button>`
+    ).join('');
+    mark();
+    talk(q.say);
+  };
+
+  const begin = i => {
+    lv = i;
+    Q = curLevels()[i].q();
+    qi = 0; pts = 0;
+    show('play');
+    $('me').innerHTML = W(curHeroes()[curState().hero].d);
+    ask();
+  };
+
+  const move = d => {
+    if (busy) return;
+    let n = at + d;
+    while (Q[qi].o[n]?.out) n += d;
+    if (Q[qi].o[n]) { at = n; mark(); tone(440); }
+  };
+
+  const step = () => { ++qi < Q.length ? ask() : finish(); };
+
+  const choose = () => {
+    if (busy) return;
+    const q = Q[qi], o = q.o[at], b = $('opts').children;
+    if (o.out) return;
+    busy = true;
+    const m = $('me');
+    m.classList.remove('hop'); void m.offsetWidth; m.classList.add('hop');
+    if (o.ok) {
+      pts += tries ? 10 : 20;
+      b[at].classList.add('yes');
+      score();
+      tone(523, 659, 784);
+      talk(`答對了！${o.n}！`);
+      $('q').textContent = '答對了！';
+      timer = setTimeout(step, 1800);
+    } else {
+      tries++;
+      o.out = 1;
+      b[at].classList.add('no');
+      tone(300, 240);
+      if (tries < 2) {
+        talk('再想一想，試試看別的！');
+        timer = setTimeout(() => { busy = false; at = q.o.findIndex(x => !x.out); mark(); }, 700);
+      } else {
+        const r = q.o.findIndex(x => x.ok);
+        at = r; mark(); b[r].classList.add('yes');
+        $('q').textContent = '答案是這一個喔！';
+        talk(`是這一個喔！${q.o[r].n}！`);
+        timer = setTimeout(step, 2400);
+      }
+    }
+  };
+
+  const finish = () => {
+    const st = curState(), ls = curLevels();
+    const ok = pts >= 80, last = lv === 4;
+    st.best[lv] = Math.max(st.best[lv], pts);
+    if (ok) st.open = Math.max(st.open, Math.min(4, lv + 1));
+    save();
+    $('who').innerHTML = W(curHeroes()[st.hero].d);
+    $('pts').textContent = pts + ' 分';
+    $('et').textContent = !ok ? '差一點點！' : last ? '五關全部完成！' : '過關了！';
+    $('em').textContent = !ok ? '拿到 80 分就能過關，再試一次吧。' : last ? `你和${curHeroes()[st.hero].n}太棒了！` : `打開新關卡：${ls[lv + 1].n}`;
+    $('next').textContent = !ok ? '再玩一次' : last ? '從頭再玩' : '下一關';
+    $('next').onclick = () => !ok ? begin(lv) : last ? begin(0) : begin(lv + 1);
+    show('end');
+    talk($('et').textContent + $('em').textContent);
+    if (ok) {
+      tone(523, 659, 784, 1046);
+      const colors = ['#38bdf8', '#facc15', '#22c55e', '#f472b6', '#a855f7'];
+      for (let i = 0; i < 36; i++) {
+        const d = document.createElement('div');
+        d.className = 'bit';
+        d.style.cssText = `left:${Math.random() * 100}%;background:${colors[i % colors.length]};animation-delay:${Math.random()}s`;
+        d.onanimationend = () => d.remove();
+        $('end').append(d);
+      }
+    }
+  };
+
+  /* 綁定事件 */
+  $('jrBadgeSvg').innerHTML = W(jrHeroes[0].d);
+  $('midBadgeSvg').innerHTML = W(midHeroes[0].d);
+  $('pickJr').onclick = () => { mode = 'jr'; tone(523, 659); renderHeroes(); show('home'); talk('小班，冰雪冒險，請選一個公主夥伴！'); };
+  $('pickMid').onclick = () => { mode = 'mid'; tone(523, 784); renderHeroes(); show('home'); talk('中班，太空救援，請選一個玩具夥伴！'); };
+  $('toPortal').onclick = $('mapPortal').onclick = () => { try { speechSynthesis.cancel(); } catch {} show('portal'); };
+  $('heroes').onclick = e => { const b = e.target.closest('button'); if (b) pickHero(+b.dataset.i); };
+  $('start').onclick = () => { tone(523, 784); goMap(); talk('要去哪一關？'); };
+  $('stops').onclick = e => { const b = e.target.closest('button:not(:disabled)'); if (b) begin(+b.dataset.i); };
+  $('swap').onclick = () => { renderHeroes(); show('home'); };
+  $('back').onclick = $('tomap').onclick = () => { try { speechSynthesis.cancel(); } catch {} goMap(); };
+  $('say').onclick = () => talk(Q[qi].say);
+  $('left').onclick = () => move(-1);
+  $('right').onclick = () => move(1);
+  $('jump').onclick = choose;
+  $('opts').onclick = e => {
+    const b = e.target.closest('button');
+    if (!b || busy || Q[qi].o[b.dataset.i].out) return;
+    at = +b.dataset.i; mark(); choose();
+  };
+
+  addEventListener('keydown', e => {
+    const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
+    if (view === 'home' && d) { e.preventDefault(); pickHero(curState().hero + d); }
+    if (view !== 'play') return;
+    if (d) { e.preventDefault(); move(d); }
+    else if ([' ', 'Enter', 'ArrowUp'].includes(e.key) && !e.target.closest?.('#hud,#left,#right')) {
+      e.preventDefault();
+      if (!e.repeat) { document.activeElement?.blur(); choose(); }
+    }
+  });
+
+  show('portal');
+}
+</script>
+</body>
+</html>
